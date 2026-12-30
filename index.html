@@ -38,6 +38,7 @@
         }
     </script>
     <style>
+        /* Animaciones suaves y utilidades */
         .fade-in { animation: fadeIn 0.2s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         .star-btn { transition: transform 0.1s; }
@@ -49,6 +50,7 @@
     <!-- Barra lateral de navegación (Escritorio) / Barra superior (Móvil) -->
     <aside class="bg-white border-b md:border-b-0 md:border-r border-slate-200 md:w-64 md:min-h-screen flex-shrink-0 flex flex-col justify-between sticky top-0 z-30">
         <div>
+            <!-- Logo / Título -->
             <div class="px-5 py-4 flex items-center justify-between md:justify-start gap-3 border-b border-slate-100">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-xl bg-petrol-700 text-white flex items-center justify-center shadow-sm">
@@ -61,11 +63,13 @@
                         <p class="text-[11px] text-slate-500">Catálogo y Estadísticas</p>
                     </div>
                 </div>
+                <!-- Botón añadir rápido en móvil -->
                 <button onclick="openBookModal()" class="md:hidden bg-petrol-700 hover:bg-petrol-800 text-white text-sm font-medium px-3 py-1.5 rounded-lg shadow-sm flex items-center gap-1">
                     <span>+</span> Añadir
                 </button>
             </div>
 
+            <!-- Navegación -->
             <nav class="p-3 flex md:flex-col gap-1 overflow-x-auto">
                 <button id="nav-library" onclick="switchView('library')" class="nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors bg-petrol-50 text-petrol-800">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -88,6 +92,7 @@
             </nav>
         </div>
 
+        <!-- Opciones de copia de seguridad (Escritorio) -->
         <div class="hidden md:block p-4 border-t border-slate-100 space-y-2">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1">Copia de seguridad</p>
             <div class="flex gap-2">
@@ -105,12 +110,13 @@
     <!-- Contenido principal -->
     <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
 
-        <!-- ================= VISTA 1: BIBLIOTECA ================= -->
-        <section id="view-library" class="fade-in space-y-5">
+        <!-- ================= VISTA 1: BIBLIOTECA (Estilo Libib) ================= -->
+        <section id="view-library" class="fade-in space-y-6">
+            <!-- Cabecera y botón principal -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <h2 class="text-2xl font-bold text-slate-900">Catálogo de libros</h2>
-                    <p id="library-subtitle" class="text-sm text-slate-500">0 libros registrados · Ordenados por autor</p>
+                    <p id="library-subtitle" class="text-sm text-slate-500">0 libros registrados</p>
                 </div>
                 <div class="hidden md:flex items-center gap-2">
                     <button type="button" id="btn-complete-data" onclick="completeMissingData()" class="inline-flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 font-medium text-sm px-4 py-2.5 rounded-xl shadow-sm transition-all">
@@ -132,7 +138,7 @@
                     <input id="search-input" type="text" placeholder="Buscar por título, autor o ISBN..." oninput="renderLibrary()" class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600 transition-all">
                 </div>
                 <div class="flex flex-col sm:flex-row gap-3">
-                    <select id="filter-category" onchange="renderLibrary()" class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600 text-slate-700 min-w-[170px]">
+                    <select id="filter-category" onchange="renderLibrary()" class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600 text-slate-700 min-w-[160px]">
                         <option value="">Todas las categorías</option>
                     </select>
                     <select id="filter-status" onchange="renderLibrary()" class="px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600 text-slate-700 min-w-[150px]">
@@ -147,36 +153,10 @@
                 </div>
             </div>
 
-            <!-- Barra de acciones en lote (selección múltiple) -->
-            <div id="bulk-bar" class="hidden bg-petrol-900 text-white p-3.5 rounded-2xl shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-3 fade-in">
-                <div class="flex items-center gap-3 flex-wrap">
-                    <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer select-none">
-                        <input id="bulk-select-all" type="checkbox" onchange="toggleSelectAllVisible(this.checked)" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
-                        <span id="bulk-count">0 seleccionados</span>
-                    </label>
-                    <button type="button" onclick="clearSelection()" class="text-xs text-petrol-100 hover:text-white underline">Desmarcar todos</button>
-                </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <select id="bulk-category-select" class="px-2.5 py-1.5 text-xs bg-white text-slate-800 rounded-lg focus:outline-none">
-                        <option value="">Sin categoría</option>
-                    </select>
-                    <button type="button" onclick="bulkMoveCategory()" class="px-3 py-1.5 text-xs font-medium bg-petrol-600 hover:bg-petrol-700 rounded-lg transition-colors">Mover categoría</button>
-
-                    <select id="bulk-status-select" class="px-2.5 py-1.5 text-xs bg-white text-slate-800 rounded-lg focus:outline-none">
-                        <option value="">(Sin estado)</option>
-                        <option value="En progreso">En progreso</option>
-                        <option value="Leído">Leído</option>
-                    </select>
-                    <button type="button" onclick="bulkSetStatus()" class="px-3 py-1.5 text-xs font-medium bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors">Cambiar estado</button>
-
-                    <button type="button" onclick="bulkToggleFavorite(true)" class="px-2.5 py-1.5 text-xs font-medium bg-amber-500 hover:bg-amber-600 text-slate-900 rounded-lg transition-colors" title="Marcar favoritos">★ Fav</button>
-                    <button type="button" onclick="bulkToggleFavorite(false)" class="px-2.5 py-1.5 text-xs font-medium bg-slate-700 hover:bg-slate-600 rounded-lg transition-colors" title="Quitar favoritos">☆ Quitar fav</button>
-                    <button type="button" onclick="bulkDelete()" class="px-3 py-1.5 text-xs font-medium bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors">Eliminar</button>
-                </div>
-            </div>
-
             <!-- Grid de libros -->
-            <div id="books-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+            <div id="books-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                <!-- Se renderiza dinámicamente -->
+            </div>
 
             <!-- Estado vacío -->
             <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
@@ -185,13 +165,14 @@
             </div>
         </section>
 
-        <!-- ================= VISTA 2: ESTADÍSTICAS ================= -->
+        <!-- ================= VISTA 2: ESTADÍSTICAS (Estilo Handy Library) ================= -->
         <section id="view-stats" class="hidden fade-in space-y-6">
             <div>
                 <h2 class="text-2xl font-bold text-slate-900">Estadísticas de tu biblioteca</h2>
                 <p class="text-sm text-slate-500">Resumen compacto y gráficos al estilo Handy Library</p>
             </div>
 
+            <!-- Tarjetas KPI compactas estilo Android Handy Library -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 <div class="bg-[#b7d6d2] text-slate-800 border border-[#9dc3be] p-4 rounded-2xl shadow-sm flex items-center gap-3.5">
                     <div class="w-11 h-11 rounded-xl bg-white/60 text-slate-700 flex items-center justify-center flex-shrink-0">
@@ -231,13 +212,17 @@
                 </div>
             </div>
 
+            <!-- Gráficos apilados uno a continuación del otro -->
             <div class="space-y-6">
+                <!-- a) Gráfico circular de géneros con % -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col">
                     <h3 class="text-base font-semibold text-slate-900 mb-4">Distribución por géneros</h3>
                     <div class="relative min-h-[320px] flex items-center justify-center">
                         <canvas id="chart-genres-pie"></canvas>
                     </div>
                 </div>
+
+                <!-- b) Gráfico de barras: Nº de libros y coste acumulado por género -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-4">
                         <h3 class="text-base font-semibold text-slate-900">Nº de libros y coste acumulado por género</h3>
@@ -247,6 +232,8 @@
                         <canvas id="chart-genres-bar"></canvas>
                     </div>
                 </div>
+
+                <!-- c) Distribución de calificaciones (solo libros leídos y valorados) -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-4">
                         <h3 class="text-base font-semibold text-slate-900">Distribución de calificaciones</h3>
@@ -256,6 +243,8 @@
                         <canvas id="chart-ratings-bar"></canvas>
                     </div>
                 </div>
+
+                <!-- d) Gráfico de barras horizontales: Autores principales (al final) -->
                 <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col">
                     <h3 class="text-base font-semibold text-slate-900 mb-4">Autores principales</h3>
                     <div class="relative min-h-[300px]">
@@ -288,6 +277,7 @@
                 <input type="hidden" id="book-id">
                 <input type="hidden" id="book-cover-data">
 
+                <!-- ISBN + Búsqueda automática + Escáner cámara -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">ISBN (escanea o busca datos automáticamente)</label>
                     <div class="flex flex-col sm:flex-row gap-2">
@@ -304,6 +294,7 @@
                     <p id="isbn-status-msg" class="text-[11px] text-slate-500 mt-1 hidden"></p>
                 </div>
 
+                <!-- Portada editable -->
                 <div class="flex items-start gap-4 p-3 bg-slate-50 rounded-xl border border-slate-200/70">
                     <div id="form-cover-preview" class="w-16 h-24 rounded-lg bg-slate-200 overflow-hidden flex-shrink-0 flex items-center justify-center text-slate-400 text-[10px] text-center">
                         Sin portada
@@ -320,7 +311,7 @@
                         </div>
                     </div>
                 </div>
-
+                
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Título *</label>
                     <input type="text" id="book-title" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600">
@@ -344,9 +335,9 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría / Género</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría / Género *</label>
                         <div class="flex gap-2">
-                            <select id="book-category" class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600 bg-white"></select>
+                            <select id="book-category" required class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600 bg-white"></select>
                             <button type="button" onclick="promptQuickCategory()" class="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl whitespace-nowrap">+ Nueva</button>
                         </div>
                     </div>
@@ -368,13 +359,16 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Valoración (opcional)</label>
                         <div class="flex items-center gap-1">
-                            <div id="star-container" class="flex gap-0.5 text-2xl leading-none"></div>
+                            <div id="star-container" class="flex gap-0.5 text-2xl leading-none">
+                                <!-- Estrellas generadas por JS -->
+                            </div>
                             <button type="button" onclick="setRating(null)" class="ml-2 text-[11px] text-slate-400 hover:text-slate-600 underline">Dejar en blanco</button>
                         </div>
                         <input type="hidden" id="book-rating" value="">
                     </div>
                 </div>
 
+                <!-- Fechas condicionales -->
                 <div id="dates-wrapper" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1 hidden">
                     <div id="start-date-box">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Fecha de inicio</label>
@@ -386,6 +380,7 @@
                     </div>
                 </div>
 
+                <!-- Sinopsis y Reseña -->
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Sinopsis</label>
                     <textarea id="book-synopsis" rows="3" placeholder="Se rellena automáticamente al buscar por ISBN o puedes escribirla aquí..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600"></textarea>
@@ -403,14 +398,16 @@
         </div>
     </div>
 
-    <!-- ================= MODAL: DETALLE DEL LIBRO ================= -->
+    <!-- ================= MODAL: DETALLE DEL LIBRO (SINOPSIS / MI RESEÑA) ================= -->
     <div id="detail-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
         <div class="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[92vh] overflow-y-auto fade-in">
             <div class="p-6 pb-4 flex flex-col sm:flex-row gap-5 relative">
                 <button onclick="closeDetailModal()" class="absolute right-4 top-4 p-1.5 text-slate-400 hover:text-slate-600 rounded-lg hover:bg-slate-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
+                <!-- Portada en detalle -->
                 <div id="detail-cover" class="w-28 h-40 rounded-xl overflow-hidden shadow-md flex-shrink-0 mx-auto sm:mx-0 relative"></div>
+                <!-- Metadatos -->
                 <div class="flex-1 min-w-0 pr-6">
                     <h3 id="detail-title" class="text-xl font-bold text-slate-900 leading-snug"></h3>
                     <p id="detail-author" class="text-sm text-slate-500 mt-0.5"></p>
@@ -422,6 +419,7 @@
                     </div>
                 </div>
             </div>
+            <!-- Pestañas Sinopsis / Mi reseña -->
             <div class="px-6 border-t border-slate-100 flex gap-6">
                 <button id="tab-btn-synopsis" onclick="switchDetailTab('synopsis')" class="py-3 text-sm font-semibold border-b-2 border-petrol-700 text-petrol-800">Sinopsis</button>
                 <button id="tab-btn-review" onclick="switchDetailTab('review')" class="py-3 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800">Mi reseña</button>
@@ -470,127 +468,141 @@
                     <input id="new-category-name" type="text" placeholder="Nueva categoría (ej. Poesía)" required class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600">
                     <button type="submit" class="px-4 py-2 text-sm font-medium bg-petrol-700 hover:bg-petrol-800 text-white rounded-xl">Añadir</button>
                 </form>
-                <ul id="categories-list" class="divide-y divide-slate-100 max-h-60 overflow-y-auto"></ul>
+                <ul id="categories-list" class="divide-y divide-slate-100 max-h-60 overflow-y-auto">
+                    <!-- Dinámico -->
+                </ul>
             </div>
         </div>
     </div>
 
-    <!-- Toast de notificaciones -->
+    <!-- Toast de notificaciones (reemplaza a alert) -->
     <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 z-[60]">
         Mensaje
     </div>
 
     <script>
+        // Registrar plugin de porcentajes en Chart.js
         Chart.register(ChartDataLabels);
 
+        // Paleta de colores pastel armoniosa y diferenciada (mismo estilo suave que calificaciones)
         const PALETTE = [
             '#76b5ad', '#93a5cf', '#e8be7d', '#e5989b', '#8fb8de',
             '#b39ddb', '#8bc3a3', '#d99bb8', '#e6a882', '#82c0cc'
         ];
 
-        const DEFAULT_CATEGORIES = ['Novela', 'Ciencia ficción', 'Historia', 'Ensayo', 'Fantasía', 'Misterio'];
+        // Datos iniciales de ejemplo en español
+        const DEFAULT_CATEGORIES = [
+            'Ciencia ficción',
+            'Ciencia',
+            'Clásicos',
+            'Economía_Política_Historia',
+            'Fantasía',
+            'Filosofía',
+            'Otros',
+            'Policíaco_Misterio',
+            'Psicología'
+        ];
         const DEFAULT_BOOKS = [];
-        const UNCATEGORIZED_LABEL = 'Sin categoría';
-        const collator = new Intl.Collator('es', { sensitivity: 'base' });
 
+        // Estado en memoria sincronizado con localStorage
         let categories = JSON.parse(localStorage.getItem('bib_categories')) || [...DEFAULT_CATEGORIES];
         let categoryColors = JSON.parse(localStorage.getItem('bib_category_colors')) || {};
         let books = JSON.parse(localStorage.getItem('bib_books')) || [...DEFAULT_BOOKS];
         let filterFavoritesOnly = false;
         let currentDetailBookId = null;
         let html5QrcodeScanner = null;
-        let selectedBookIds = new Set();
-        let lastVisibleBookIds = [];
 
+        // Referencias a instancias de Chart.js
         let chartGenresPie = null;
         let chartAuthorsBar = null;
         let chartGenresBar = null;
         let chartRatingsBar = null;
 
-        function sortCategories() {
-            categories.sort((a, b) => collator.compare(a, b));
-        }
-
-        function sortBooksByAuthor(list) {
-            return [...list].sort((a, b) => {
-                const authorCmp = collator.compare(a.author || '', b.author || '');
-                if (authorCmp !== 0) return authorCmp;
-                return collator.compare(a.title || '', b.title || '');
-            });
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         function persistData() {
-            sortCategories();
-            localStorage.setItem('bib_categories', JSON.stringify(categories));
-            localStorage.setItem('bib_category_colors', JSON.stringify(categoryColors));
-            localStorage.setItem('bib_books', JSON.stringify(books));
+            try {
+                localStorage.setItem('bib_categories', JSON.stringify(categories));
+                localStorage.setItem('bib_category_colors', JSON.stringify(categoryColors));
+                localStorage.setItem('bib_books', JSON.stringify(books));
+                return true;
+            } catch (err) {
+                console.error('Error al guardar en localStorage:', err);
+                showToast('Espacio lleno en el navegador: exporta JSON o reduce portadas');
+                return false;
+            }
         }
 
         function getCategoryColor(cat) {
-            if (!cat) return '#94a3b8';
-            if (categoryColors[cat]) return categoryColors[cat];
-            const idx = categories.indexOf(cat);
-            return PALETTE[(idx >= 0 ? idx : 0) % PALETTE.length];
+            if (cat && categoryColors[cat]) return categoryColors[cat];
+            const idx = Math.max(0, categories.indexOf(cat));
+            return PALETTE[idx % PALETTE.length];
         }
 
         function toPastelColor(hex) {
-            if (!hex || typeof hex !== 'string') return '#93a5cf';
-            const clean = hex.replace('#', '');
-            if (clean.length !== 6) return hex;
-            const r = parseInt(clean.slice(0, 2), 16);
-            const g = parseInt(clean.slice(2, 4), 16);
-            const b = parseInt(clean.slice(4, 6), 16);
-            if ([r, g, b].some(Number.isNaN)) return hex;
+            if (!hex || !/^#[0-9a-fA-F]{6}$/.test(hex)) return '#93a5cf';
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
             const mix = (c) => Math.round(c * 0.45 + 255 * 0.55);
             return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
         }
 
         function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2500);
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2800);
         }
 
         function switchView(view) {
-            document.getElementById('view-library').classList.toggle('hidden', view !== 'library');
-            document.getElementById('view-stats').classList.toggle('hidden', view !== 'stats');
-
+            const libView = document.getElementById('view-library');
+            const statsView = document.getElementById('view-stats');
             const navLib = document.getElementById('nav-library');
             const navStats = document.getElementById('nav-stats');
-            if (view === 'library') {
-                navLib.className = 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors bg-petrol-50 text-petrol-800';
-                navStats.className = 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100';
-                renderLibrary();
-            } else {
-                navStats.className = 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors bg-petrol-50 text-petrol-800';
-                navLib.className = 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100';
-                renderStats();
-            }
+            const isStats = view === 'stats';
+
+            libView.classList.toggle('hidden', isStats);
+            statsView.classList.toggle('hidden', !isStats);
+
+            navLib.className = isStats
+                ? 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100'
+                : 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors bg-petrol-50 text-petrol-800';
+            navStats.className = isStats
+                ? 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors bg-petrol-50 text-petrol-800'
+                : 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100';
+
+            if (isStats) renderStats();
         }
 
+        // Rellenar selects de categorías (ordenados alfabéticamente)
         function populateCategorySelects() {
-            sortCategories();
             const filterSelect = document.getElementById('filter-category');
             const bookSelect = document.getElementById('book-category');
-            const bulkSelect = document.getElementById('bulk-category-select');
             const currentFilter = filterSelect.value;
             const currentBook = bookSelect.value;
-            const currentBulk = bulkSelect ? bulkSelect.value : '';
+            const sortedCats = [...categories].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 
-            const sortedOptions = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            filterSelect.innerHTML = '<option value="">Todas las categorías</option>' +
+                sortedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            bookSelect.innerHTML = sortedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
-            filterSelect.innerHTML = `<option value="">Todas las categorías</option><option value="__NONE__">${UNCATEGORIZED_LABEL}</option>` + sortedOptions;
-            bookSelect.innerHTML = `<option value="">${UNCATEGORIZED_LABEL}</option>` + sortedOptions;
-            if (bulkSelect) {
-                bulkSelect.innerHTML = `<option value="">${UNCATEGORIZED_LABEL}</option>` + sortedOptions;
-                if (categories.includes(currentBulk) || currentBulk === '') bulkSelect.value = currentBulk;
-            }
-
-            if (categories.includes(currentFilter) || currentFilter === '__NONE__') filterSelect.value = currentFilter;
-            if (categories.includes(currentBook) || currentBook === '') bookSelect.value = currentBook;
+            if (categories.includes(currentFilter)) filterSelect.value = currentFilter;
+            if (categories.includes(currentBook)) bookSelect.value = currentBook;
         }
 
+        // Renderizar catálogo (Vista 1)
         function toggleFavFilter() {
             filterFavoritesOnly = !filterFavoritesOnly;
             const btn = document.getElementById('filter-fav-btn');
@@ -605,110 +617,9 @@
             renderLibrary();
         }
 
-        function updateBulkBar() {
-            const bar = document.getElementById('bulk-bar');
-            const countEl = document.getElementById('bulk-count');
-            const allCheckbox = document.getElementById('bulk-select-all');
-            const count = selectedBookIds.size;
-
-            if (count > 0) {
-                bar.classList.remove('hidden');
-                countEl.textContent = `${count} ${count === 1 ? 'seleccionado' : 'seleccionados'}`;
-                const allVisibleSelected = lastVisibleBookIds.length > 0 && lastVisibleBookIds.every(id => selectedBookIds.has(id));
-                allCheckbox.checked = allVisibleSelected;
-            } else {
-                bar.classList.add('hidden');
-                allCheckbox.checked = false;
-            }
-        }
-
-        function toggleBookSelection(id, checked) {
-            if (checked) selectedBookIds.add(id);
-            else selectedBookIds.delete(id);
-            updateBulkBar();
-            const card = document.querySelector(`[data-book-card="${id}"]`);
-            if (card) {
-                card.classList.toggle('ring-2', checked);
-                card.classList.toggle('ring-petrol-600', checked);
-                card.classList.toggle('bg-petrol-50/40', checked);
-            }
-        }
-
-        function toggleSelectAllVisible(checked) {
-            if (checked) {
-                lastVisibleBookIds.forEach(id => selectedBookIds.add(id));
-            } else {
-                lastVisibleBookIds.forEach(id => selectedBookIds.delete(id));
-            }
-            renderLibrary();
-        }
-
-        function clearSelection() {
-            selectedBookIds.clear();
-            renderLibrary();
-        }
-
-        function bulkMoveCategory() {
-            if (selectedBookIds.size === 0) return;
-            const targetCat = document.getElementById('bulk-category-select').value;
-            let count = 0;
-            books.forEach(b => {
-                if (selectedBookIds.has(b.id)) {
-                    b.category = targetCat;
-                    count++;
-                }
-            });
-            persistData();
-            selectedBookIds.clear();
-            renderLibrary();
-            showToast(`${count} libros movidos a "${targetCat || UNCATEGORIZED_LABEL}"`);
-        }
-
-        function bulkSetStatus() {
-            if (selectedBookIds.size === 0) return;
-            const targetStatus = document.getElementById('bulk-status-select').value;
-            let count = 0;
-            books.forEach(b => {
-                if (selectedBookIds.has(b.id)) {
-                    b.status = targetStatus;
-                    count++;
-                }
-            });
-            persistData();
-            selectedBookIds.clear();
-            renderLibrary();
-            showToast(`Estado actualizado en ${count} libros`);
-        }
-
-        function bulkToggleFavorite(isFav) {
-            if (selectedBookIds.size === 0) return;
-            let count = 0;
-            books.forEach(b => {
-                if (selectedBookIds.has(b.id)) {
-                    b.favorite = isFav;
-                    count++;
-                }
-            });
-            persistData();
-            selectedBookIds.clear();
-            renderLibrary();
-            showToast(isFav ? `${count} libros marcados como favoritos` : `${count} libros quitados de favoritos`);
-        }
-
-        function bulkDelete() {
-            const count = selectedBookIds.size;
-            if (count === 0) return;
-            if (!window.confirm(`¿Eliminar definitivamente los ${count} libros seleccionados?`)) return;
-            books = books.filter(b => !selectedBookIds.has(b.id));
-            selectedBookIds.clear();
-            persistData();
-            renderLibrary();
-            showToast(`${count} libros eliminados`);
-        }
-
         function renderCoverMarkup(b, sizeClasses = 'w-16 h-24') {
             const color = getCategoryColor(b.category);
-            const initials = (b.title || '?').split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
+            const initials = b.title.split(' ').slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
             const inner = b.cover
                 ? `<img src="${b.cover}" alt="${b.title}" class="w-full h-full object-cover" onerror="this.style.display='none'">`
                 : `<div class="w-full h-full flex items-center justify-center text-white font-bold text-lg tracking-wider select-none" style="background: linear-gradient(135deg, ${color}, ${color}cc);">${initials}</div>`;
@@ -720,49 +631,51 @@
             const catFilter = document.getElementById('filter-category').value;
             const statusFilter = document.getElementById('filter-status').value;
 
-            const filtered = sortBooksByAuthor(books.filter(b => {
-                const matchQuery = !query || (b.title || '').toLowerCase().includes(query) || (b.author || '').toLowerCase().includes(query) || (b.isbn && b.isbn.toLowerCase().includes(query));
-                const matchCat = !catFilter || (catFilter === '__NONE__' ? !b.category : b.category === catFilter);
+            const filtered = books.filter(b => {
+                const matchQuery = !query || b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query) || (b.isbn && b.isbn.toLowerCase().includes(query));
+                const matchCat = !catFilter || b.category === catFilter;
                 const matchStatus = statusFilter === 'ALL' || (statusFilter === 'NONE' ? !b.status : b.status === statusFilter);
                 const matchFav = !filterFavoritesOnly || !!b.favorite;
                 return matchQuery && matchCat && matchStatus && matchFav;
-            }));
+            }).sort((a, b) => {
+                const byAuthor = (a.author || '').localeCompare(b.author || '', 'es', { sensitivity: 'base' });
+                if (byAuthor !== 0) return byAuthor;
+                return (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' });
+            });
 
-            lastVisibleBookIds = filtered.map(b => b.id);
-            document.getElementById('library-subtitle').textContent = `${filtered.length} de ${books.length} libros · Ordenados por autor`;
             const grid = document.getElementById('books-grid');
             const empty = document.getElementById('empty-state');
+            const subtitle = document.getElementById('library-subtitle');
+            subtitle.textContent = `${filtered.length} ${filtered.length === 1 ? 'libro mostrado' : 'libros mostrados'} (${books.length} en total)`;
 
             if (filtered.length === 0) {
                 grid.innerHTML = '';
                 empty.classList.remove('hidden');
-                updateBulkBar();
                 return;
             }
             empty.classList.add('hidden');
 
             grid.innerHTML = filtered.map(b => {
                 const color = getCategoryColor(b.category);
-                const catLabel = b.category || UNCATEGORIZED_LABEL;
-                const isSelected = selectedBookIds.has(b.id);
+                // Si está Leído y tiene valoración, se oculta la etiqueta "Leído" para dejar solo las estrellas
                 const statusBadge = (b.status === 'Leído' && !b.rating)
                     ? `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">Leído</span>`
                     : b.status === 'En progreso'
                     ? `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-50 text-amber-700 border border-amber-200/70">En progreso</span>`
                     : '';
+                // Las estrellas SOLO aparecen si el usuario ha valorado el libro
                 const ratingHtml = b.rating
                     ? `<span class="text-amber-400 text-sm tracking-tight" title="${b.rating}/5">${'★'.repeat(b.rating)}<span class="text-slate-200">${'★'.repeat(5 - b.rating)}</span></span>`
                     : '';
 
                 return `
-                <article data-book-card="${b.id}" onclick="openDetailModal('${b.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-petrol-200 transition-all p-4 flex gap-3.5 ${isSelected ? 'ring-2 ring-petrol-600 bg-petrol-50/40' : ''}">
-                    <div class="flex flex-col items-center flex-shrink-0 gap-1.5">
-                        <label onclick="event.stopPropagation()" class="self-start cursor-pointer" title="Seleccionar libro">
-                            <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleBookSelection('${b.id}', this.checked)" class="w-4 h-4 accent-petrol-700 rounded cursor-pointer">
-                        </label>
+                <article onclick="openDetailModal('${b.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-petrol-200 transition-all p-4 flex gap-4">
+                    <!-- Portada limpia con estrella dorada grande debajo si es favorito -->
+                    <div class="flex flex-col items-center flex-shrink-0 gap-1">
                         ${renderCoverMarkup(b, 'w-16 h-24')}
-                        ${b.favorite ? '<span class="text-amber-400 text-xl leading-none" title="Favorito">★</span>' : ''}
+                        ${b.favorite ? '<span class="text-amber-400 text-2xl leading-none" title="Favorito">★</span>' : ''}
                     </div>
+                    <!-- Información -->
                     <div class="flex-1 min-w-0 flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2">
@@ -778,7 +691,7 @@
                             </div>
                             <p class="text-xs text-slate-500 truncate mt-0.5">${b.author}</p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-full text-white" style="background-color: ${color};">${catLabel}</span>
+                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-full text-white" style="background-color: ${color};">${b.category}</span>
                                 ${statusBadge}
                             </div>
                         </div>
@@ -793,8 +706,6 @@
                     </div>
                 </article>`;
             }).join('');
-
-            updateBulkBar();
         }
 
         function resetFilters() {
@@ -807,9 +718,14 @@
             renderLibrary();
         }
 
+        // Gestión de portada editable en formulario
         function renderFormCoverPreview(src) {
             const box = document.getElementById('form-cover-preview');
-            box.innerHTML = src ? `<img src="${src}" alt="Portada" class="w-full h-full object-cover">` : 'Sin portada';
+            if (src) {
+                box.innerHTML = `<img src="${src}" alt="Portada" class="w-full h-full object-cover">`;
+            } else {
+                box.innerHTML = 'Sin portada';
+            }
         }
 
         function updateCoverPreviewFromUrl() {
@@ -837,9 +753,11 @@
             renderFormCoverPreview('');
         }
 
+        // Búsqueda automática de datos por ISBN (Google Books + fallback Open Library)
         function normalizeISBN(raw) {
             if (!raw) return '';
             let s = String(raw).trim();
+            // Si un CSV o Excel convirtió el ISBN-13 a notación científica, intentamos recuperarlo
             if (/^\d+(\.\d+)?e[+-]?\d+$/i.test(s)) {
                 const num = Number(s);
                 if (Number.isFinite(num)) s = Math.round(num).toString();
@@ -954,6 +872,7 @@
                 return true;
             };
 
+            // 1. Google Books por variantes de ISBN
             for (const code of variants) {
                 if (found && document.getElementById('book-title').value && document.getElementById('book-synopsis').value) break;
                 try {
@@ -976,9 +895,12 @@
                             }
                         }
                     }
-                } catch (_) {}
+                } catch (err) {
+                    console.warn('Google Books ISBN lookup failed:', err);
+                }
             }
 
+            // 2. Open Library API (data + edición + work para sinopsis)
             for (const code of variants) {
                 if (document.getElementById('book-title').value && document.getElementById('book-author').value && document.getElementById('book-pages').value && document.getElementById('book-synopsis').value) break;
                 try {
@@ -998,12 +920,84 @@
                             if (!sourcesHit.includes('Open Library')) sourcesHit.push('Open Library');
                         }
                     }
-                } catch (_) {}
+                } catch (err) {
+                    console.warn('Open Library ISBN lookup failed:', err);
+                }
+
+                try {
+                    const olEditionRes = await fetchWithTimeout(`https://openlibrary.org/isbn/${encodeURIComponent(code)}.json`);
+                    if (olEditionRes.ok) {
+                        const ed = await olEditionRes.json();
+                        fillIfEmpty('book-title', ed.title);
+                        fillIfEmpty('book-pages', ed.number_of_pages || '');
+                        fillIfEmpty('book-synopsis', extractText(ed.description) || extractText(ed.notes));
+                        if (!document.getElementById('book-author').value && Array.isArray(ed.authors) && ed.authors[0]?.key) {
+                            const aRes = await fetchWithTimeout(`https://openlibrary.org${ed.authors[0].key}.json`, 4500);
+                            if (aRes.ok) {
+                                const aData = await aRes.json();
+                                fillIfEmpty('book-author', aData.name);
+                            }
+                        }
+                        if (!document.getElementById('book-synopsis').value && Array.isArray(ed.works) && ed.works[0]?.key) {
+                            const wRes = await fetchWithTimeout(`https://openlibrary.org${ed.works[0].key}.json`, 4500);
+                            if (wRes.ok) {
+                                const wData = await wRes.json();
+                                fillIfEmpty('book-synopsis', extractText(wData.description));
+                            }
+                        }
+                        if (Array.isArray(ed.covers) && ed.covers[0]) {
+                            applyCoverIfMissing(`https://covers.openlibrary.org/b/id/${ed.covers[0]}-L.jpg`);
+                        }
+                        found = true;
+                        if (!sourcesHit.includes('Open Library')) sourcesHit.push('Open Library');
+                    }
+                } catch (err) {
+                    console.warn('Open Library edition lookup failed:', err);
+                }
             }
 
+            // 2c. Respaldo Inventaire.io
+            if (!document.getElementById('book-title').value && variants.length) {
+                try {
+                    const invRes = await fetchWithTimeout(`https://inventaire.io/api/entities?action=by-uris&uris=isbn:${encodeURIComponent(variants[0])}`);
+                    if (invRes.ok) {
+                        const invData = await invRes.json();
+                        const entity = Object.values(invData?.entities || {})[0];
+                        const claims = entity?.claims || {};
+                        const title = entity?.labels?.es || entity?.labels?.en || claims['wdt:P1476']?.[0] || '';
+                        if (fillIfEmpty('book-title', title)) found = true;
+                        fillIfEmpty('book-pages', claims['wdt:P1104']?.[0] || '');
+                        const imgPath = entity?.image?.url || '';
+                        if (imgPath) applyCoverIfMissing(imgPath.startsWith('http') ? imgPath : `https://inventaire.io${imgPath}`);
+
+                        // Resolver autor desde claims['wdt:P50'] (ej. "wd:Q3335") si está presente
+                        const authorUri = Array.isArray(claims['wdt:P50']) ? claims['wdt:P50'][0] : '';
+                        if (authorUri && !document.getElementById('book-author').value.trim()) {
+                            try {
+                                const authRes = await fetchWithTimeout(`https://inventaire.io/api/entities?action=by-uris&uris=${encodeURIComponent(authorUri)}`, 5000);
+                                if (authRes.ok) {
+                                    const authData = await authRes.json();
+                                    const authEnt = Object.values(authData?.entities || {})[0];
+                                    const authName = authEnt?.labels?.es || authEnt?.labels?.en || '';
+                                    fillIfEmpty('book-author', authName);
+                                }
+                            } catch (_) {}
+                        }
+                        if (title) sourcesHit.push('Inventaire');
+                    }
+                } catch (err) {
+                    console.warn('Inventaire ISBN lookup failed:', err);
+                }
+            }
+
+            // 2d. Respaldo por título/autor en Google Books y Open Library si falta autor, páginas o sinopsis
             const qTitle = document.getElementById('book-title').value.trim() || typedTitle;
             const qAuthor = document.getElementById('book-author').value.trim() || typedAuthor;
-            if (qTitle && (!document.getElementById('book-author').value.trim() || !document.getElementById('book-synopsis').value.trim())) {
+            const needsAuthor = !document.getElementById('book-author').value.trim();
+            const needsPages = !document.getElementById('book-pages').value.trim();
+            const needsSynopsis = !document.getElementById('book-synopsis').value.trim();
+
+            if (qTitle && (needsAuthor || needsPages || needsSynopsis)) {
                 try {
                     const queryParts = [`intitle:${encodeURIComponent(qTitle)}`];
                     if (qAuthor) queryParts.push(`inauthor:${encodeURIComponent(qAuthor)}`);
@@ -1014,19 +1008,55 @@
                         for (const item of items) {
                             const info = item?.volumeInfo || {};
                             const desc = info.description || item?.searchInfo?.textSnippet || '';
-                            fillIfEmpty('book-author', Array.isArray(info.authors) ? info.authors.join(', ') : '');
-                            fillIfEmpty('book-pages', info.pageCount || '');
-                            fillIfEmpty('book-synopsis', desc);
+                            const didFill =
+                                fillIfEmpty('book-author', Array.isArray(info.authors) ? info.authors.join(', ') : '') |
+                                fillIfEmpty('book-pages', info.pageCount || '') |
+                                fillIfEmpty('book-synopsis', desc);
                             const img = info.imageLinks ? (info.imageLinks.thumbnail || info.imageLinks.smallThumbnail || '') : '';
                             applyCoverIfMissing(img);
+                            if (didFill) {
+                                found = true;
+                                if (!sourcesHit.includes('Google Books (título)')) sourcesHit.push('Google Books (título)');
+                            }
                             if (document.getElementById('book-author').value.trim() && document.getElementById('book-synopsis').value.trim()) break;
                         }
                     }
                 } catch (_) {}
             }
 
+            // 2e. Respaldo por título en Open Library Search si aún falta autor o sinopsis
+            if (qTitle && (!document.getElementById('book-author').value.trim() || !document.getElementById('book-synopsis').value.trim())) {
+                try {
+                    const olSearchRes = await fetchWithTimeout(`https://openlibrary.org/search.json?title=${encodeURIComponent(qTitle)}&limit=1`);
+                    if (olSearchRes.ok) {
+                        const olSearch = await olSearchRes.json();
+                        const doc = olSearch?.docs?.[0];
+                        if (doc) {
+                            fillIfEmpty('book-author', Array.isArray(doc.author_name) ? doc.author_name.join(', ') : '');
+                            fillIfEmpty('book-pages', doc.number_of_pages_median || '');
+                            if (!document.getElementById('book-synopsis').value.trim() && doc.key) {
+                                try {
+                                    const wRes = await fetchWithTimeout(`https://openlibrary.org${doc.key}.json`, 4500);
+                                    if (wRes.ok) {
+                                        const wData = await wRes.json();
+                                        fillIfEmpty('book-synopsis', extractText(wData.description));
+                                    }
+                                } catch (_) {}
+                            }
+                            if (doc.cover_i) {
+                                applyCoverIfMissing(`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg`);
+                            }
+                            found = true;
+                            if (!sourcesHit.includes('Open Library (búsqueda)')) sourcesHit.push('Open Library (búsqueda)');
+                        }
+                    }
+                } catch (_) {}
+            }
+
+            // 3. Último recurso: portada directa de Open Library si no hay portada aún
             if (!document.getElementById('book-cover-data').value && variants.length) {
-                applyCoverIfMissing(`https://covers.openlibrary.org/b/isbn/${encodeURIComponent(variants[0])}-L.jpg`);
+                const directCover = `https://covers.openlibrary.org/b/isbn/${encodeURIComponent(variants[0])}-L.jpg`;
+                applyCoverIfMissing(directCover);
             }
 
             btn.disabled = false;
@@ -1039,62 +1069,15 @@
                 setIsbnStatus(`Datos encontrados en: ${sourcesHit.join(', ') || 'catálogos abiertos'}.`, 'ok');
                 showToast('Datos rellenados desde Internet');
             } else if (found || document.getElementById('book-cover-data').value) {
-                setIsbnStatus('Solo se obtuvieron datos parciales/portada en las APIs públicas.', 'warn');
+                setIsbnStatus('Solo se obtuvieron datos parciales/portada en las APIs públicas. Escribe el título y pulsa "Buscar datos" de nuevo para intentar por título.', 'warn');
                 showToast('Datos parciales encontrados');
             } else {
-                setIsbnStatus('No se encontraron datos para ese ISBN.', 'warn');
+                setIsbnStatus('No se encontraron datos para ese ISBN (puede estar bloqueada la red o no indexado). Escribe el título y pulsa "Buscar datos".', 'warn');
                 showToast('No se encontraron datos para ese ISBN');
             }
         }
 
-        async function completeMissingData() {
-            const btn = document.getElementById('btn-complete-data');
-            const candidates = books.filter(b => normalizeISBN(b.isbn) && (!b.cover || !b.pages || !b.synopsis || !b.author || !b.title));
-            if (candidates.length === 0) {
-                showToast('No hay libros con ISBN y datos pendientes');
-                return;
-            }
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = `Completando (0/${candidates.length})...`;
-            }
-            let updated = 0;
-            for (let i = 0; i < candidates.length; i++) {
-                const b = candidates[i];
-                if (btn) btn.textContent = `Completando (${i + 1}/${candidates.length})...`;
-                const variants = getISBNVariants(b.isbn);
-                let changed = false;
-                for (const code of variants) {
-                    try {
-                        const gRes = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${encodeURIComponent(code)}`);
-                        if (gRes.ok) {
-                            const gData = await gRes.json();
-                            const info = gData?.items?.[0]?.volumeInfo;
-                            if (info) {
-                                if (!b.title && info.title) { b.title = info.title; changed = true; }
-                                if ((!b.author || b.author === 'Autor desconocido') && Array.isArray(info.authors) && info.authors.length) { b.author = info.authors.join(', '); changed = true; }
-                                if (!b.pages && info.pageCount) { b.pages = Number(info.pageCount) || 0; changed = true; }
-                                if (!b.synopsis && info.description) { b.synopsis = info.description; changed = true; }
-                                if (!b.cover && info.imageLinks?.thumbnail) { b.cover = info.imageLinks.thumbnail.replace(/^http:\/\//i, 'https://'); changed = true; }
-                            }
-                        }
-                    } catch (_) {}
-                    if (changed) break;
-                }
-                if (changed) updated++;
-            }
-            if (updated > 0) {
-                persistData();
-                renderLibrary();
-            }
-            if (btn) {
-                btn.disabled = false;
-                btn.textContent = 'Completar datos';
-            }
-            showToast(updated > 0 ? `Datos completados en ${updated} libros` : 'No se encontraron datos nuevos');
-        }
-        window.completeMissingData = completeMissingData;
-
+        // Escáner de cámara con html5-qrcode
         function openScannerModal() {
             const m = document.getElementById('scanner-modal');
             m.classList.remove('hidden');
@@ -1111,7 +1094,9 @@
                         fetchBookByISBN();
                     },
                     () => {}
-                ).catch(() => showToast('No se pudo acceder a la cámara'));
+                ).catch(() => {
+                    showToast('No se pudo acceder a la cámara');
+                });
             } catch {
                 showToast('Escáner no disponible en este navegador');
             }
@@ -1122,22 +1107,26 @@
                 html5QrcodeScanner.stop().then(() => {
                     html5QrcodeScanner.clear();
                     html5QrcodeScanner = null;
-                }).catch(() => { html5QrcodeScanner = null; });
+                }).catch(() => {
+                    html5QrcodeScanner = null;
+                });
             }
             const m = document.getElementById('scanner-modal');
             m.classList.add('hidden');
             m.classList.remove('flex');
         }
 
+        // Modal de detalle del libro (Sinopsis / Mi reseña)
         function openDetailModal(id) {
             const b = books.find(x => x.id === id);
             if (!b) return;
             currentDetailBookId = id;
+
             document.getElementById('detail-cover').innerHTML = renderCoverMarkup(b, 'w-full h-full');
             document.getElementById('detail-title').textContent = b.title;
             document.getElementById('detail-author').textContent = b.author;
+
             const color = getCategoryColor(b.category);
-            const catLabel = b.category || UNCATEGORIZED_LABEL;
             const statusBadge = b.status === 'Leído'
                 ? `<span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Leído</span>`
                 : b.status === 'En progreso'
@@ -1146,21 +1135,35 @@
             const ratingHtml = b.rating
                 ? `<span class="text-amber-400 text-sm tracking-tight">${'★'.repeat(b.rating)}<span class="text-slate-200">${'★'.repeat(5 - b.rating)}</span></span>`
                 : '';
-            document.getElementById('detail-badges').innerHTML = `<span class="px-2.5 py-0.5 text-xs font-medium rounded-full text-white" style="background-color: ${color};">${catLabel}</span>${statusBadge}${ratingHtml}`;
-            const dateRange = (b.startDate || b.endDate) ? `${b.startDate || '—'} → ${b.endDate || '—'}` : '—';
+
+            document.getElementById('detail-badges').innerHTML = `
+                <span class="px-2.5 py-0.5 text-xs font-medium rounded-full text-white" style="background-color: ${color};">${b.category}</span>
+                ${statusBadge}
+                ${ratingHtml}
+            `;
+
+            const dateRange = (b.startDate || b.endDate)
+                ? `${b.startDate || '—'} → ${b.endDate || '—'}`
+                : '—';
             document.getElementById('detail-meta').innerHTML = `
                 <div><span class="text-slate-400">ISBN:</span> ${b.isbn || '—'}</div>
                 <div><span class="text-slate-400">Páginas:</span> ${b.pages || '—'}</div>
                 <div><span class="text-slate-400">Precio:</span> ${b.price ? Number(b.price).toFixed(2).replace('.', ',') + ' €' : '—'}</div>
                 <div class="col-span-2 pt-1"><span class="text-slate-400">Lectura:</span> ${dateRange}</div>
             `;
+
             const favBtn = document.getElementById('detail-fav-btn');
-            favBtn.textContent = b.favorite ? '★ En favoritos' : '☆ Marcar favorito';
-            favBtn.className = b.favorite
-                ? 'px-3.5 py-1.5 text-xs font-medium rounded-xl border bg-amber-50 border-amber-300 text-amber-700 transition-colors'
-                : 'px-3.5 py-1.5 text-xs font-medium rounded-xl border bg-white border-slate-200 text-slate-600 hover:bg-amber-50 transition-colors';
-            document.getElementById('detail-synopsis-text').textContent = b.synopsis || 'No hay sinopsis registrada para este libro.';
+            if (b.favorite) {
+                favBtn.textContent = '★ En favoritos';
+                favBtn.className = 'px-3.5 py-1.5 text-xs font-medium rounded-xl border bg-amber-50 border-amber-300 text-amber-700 transition-colors';
+            } else {
+                favBtn.textContent = '☆ Marcar favorito';
+                favBtn.className = 'px-3.5 py-1.5 text-xs font-medium rounded-xl border bg-white border-slate-200 text-slate-600 hover:bg-amber-50 transition-colors';
+            }
+
+            document.getElementById('detail-synopsis-text').textContent = b.synopsis || 'No hay sinopsis registrada para este libro. Pulsa "Editar libro" para añadir una o buscarla por ISBN.';
             document.getElementById('detail-review-input').value = b.review || '';
+
             switchDetailTab('synopsis');
             const m = document.getElementById('detail-modal');
             m.classList.remove('hidden');
@@ -1216,6 +1219,7 @@
             if (id) openBookModal(id);
         }
 
+        // Lógica del Modal de Libro
         function setRating(val) {
             document.getElementById('book-rating').value = val || '';
             const container = document.getElementById('star-container');
@@ -1242,7 +1246,6 @@
         function openBookModal(id = null) {
             populateCategorySelects();
             document.getElementById('book-form').reset();
-            setIsbnStatus('');
             if (id) {
                 const b = books.find(x => x.id === id);
                 if (!b) return;
@@ -1253,7 +1256,7 @@
                 document.getElementById('book-isbn').value = b.isbn || '';
                 document.getElementById('book-pages').value = b.pages || '';
                 document.getElementById('book-price').value = b.price || '';
-                document.getElementById('book-category').value = b.category || '';
+                document.getElementById('book-category').value = b.category;
                 document.getElementById('book-favorite').checked = !!b.favorite;
                 document.getElementById('book-status').value = b.status || '';
                 document.getElementById('book-start-date').value = b.startDate || '';
@@ -1267,7 +1270,6 @@
             } else {
                 document.getElementById('modal-title').textContent = 'Añadir libro';
                 document.getElementById('book-id').value = '';
-                document.getElementById('book-category').value = '';
                 document.getElementById('book-favorite').checked = false;
                 clearCover();
                 setRating(null);
@@ -1313,7 +1315,7 @@
                 if (idx >= 0) books[idx] = bookObj;
                 showToast('Libro actualizado');
             } else {
-                books.push(bookObj);
+                books.unshift(bookObj);
                 showToast('Libro añadido a tu biblioteca');
             }
 
@@ -1324,12 +1326,12 @@
 
         function deleteBook(id) {
             books = books.filter(x => x.id !== id);
-            selectedBookIds.delete(id);
             persistData();
             renderLibrary();
             showToast('Libro eliminado');
         }
 
+        // Gestión de categorías
         function openCategoryModal() {
             renderCategoriesList();
             const m = document.getElementById('category-modal');
@@ -1344,19 +1346,21 @@
         }
 
         function renderCategoriesList() {
-            sortCategories();
             const list = document.getElementById('categories-list');
-            list.innerHTML = categories.map((cat, idx) => {
+            const indexed = categories.map((cat, idx) => ({ cat, idx }))
+                .sort((a, b) => a.cat.localeCompare(b.cat, 'es', { sensitivity: 'base' }));
+
+            list.innerHTML = indexed.map(({ cat, idx }) => {
                 const count = books.filter(b => b.category === cat).length;
                 const color = getCategoryColor(cat);
                 return `
                 <li class="py-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
-                        <input type="color" value="${color}" onchange="updateCategoryColor(${idx}, this.value)" class="w-7 h-7 rounded cursor-pointer border-0 p-0 bg-transparent flex-shrink-0" title="Cambiar color">
-                        <input type="text" value="${cat.replace(/"/g, '&quot;')}" onchange="renameCategory(${idx}, this.value)" class="text-sm font-medium text-slate-800 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent focus:border-slate-300 rounded-lg px-2 py-1 min-w-0 flex-1 focus:outline-none" title="Editar nombre">
+                        <input type="color" value="${escapeHtml(color)}" onchange="updateCategoryColor(${idx}, this.value)" class="w-7 h-7 rounded cursor-pointer border-0 p-0 bg-transparent flex-shrink-0" title="Cambiar color">
+                        <input type="text" value="${escapeHtml(cat)}" onchange="renameCategory(${idx}, this.value)" class="text-sm font-medium text-slate-800 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent focus:border-slate-300 rounded-lg px-2 py-1 min-w-0 flex-1 focus:outline-none" title="Editar nombre">
                         <span class="text-xs text-slate-400 flex-shrink-0">(${count})</span>
                     </div>
-                    <button type="button" onclick="deleteCategory('${cat.replace(/'/g, "\\'")}')" class="text-xs text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors flex-shrink-0">Eliminar</button>
+                    <button type="button" onclick="deleteCategoryByIndex(${idx})" class="text-xs text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors flex-shrink-0">Eliminar</button>
                 </li>`;
             }).join('');
         }
@@ -1388,7 +1392,9 @@
                 categoryColors[trimmed] = categoryColors[oldName];
                 delete categoryColors[oldName];
             }
-            books.forEach(b => { if (b.category === oldName) b.category = trimmed; });
+            books.forEach(b => {
+                if (b.category === oldName) b.category = trimmed;
+            });
             persistData();
             populateCategorySelects();
             renderCategoriesList();
@@ -1411,11 +1417,18 @@
             persistData();
             populateCategorySelects();
             renderCategoriesList();
-            showToast('Categoría añadida');
+            showToast(`Categoría "${name}" añadida`);
+        }
+
+        function deleteCategoryByIndex(idx) {
+            const name = categories[idx];
+            if (!name) return;
+            deleteCategory(name);
         }
 
         function deleteCategory(name) {
-            if (books.some(b => b.category === name)) {
+            const inUse = books.some(b => b.category === name);
+            if (inUse) {
                 showToast('No puedes eliminar una categoría con libros asignados');
                 return;
             }
@@ -1440,6 +1453,7 @@
             showToast(`Categoría "${trimmed}" lista`);
         }
 
+        // Renderizar estadísticas y gráficos (Vista 2)
         function renderStats() {
             const totalBooks = books.length;
             const totalValue = books.reduce((sum, b) => sum + (Number(b.price) || 0), 0);
@@ -1453,19 +1467,24 @@
             document.getElementById('kpi-read').textContent = `${readCount} (${readPct}%)`;
             document.getElementById('kpi-pages').textContent = totalPagesRead.toLocaleString('es-ES');
 
+            // Agrupar por género (nº de libros y coste acumulado)
             const genreCounts = {};
             const genreCosts = {};
+            categories.forEach(c => {
+                genreCounts[c] = 0;
+                genreCosts[c] = 0;
+            });
             books.forEach(b => {
-                const label = b.category || UNCATEGORIZED_LABEL;
-                genreCounts[label] = (genreCounts[label] || 0) + 1;
-                genreCosts[label] = (genreCosts[label] || 0) + (Number(b.price) || 0);
+                genreCounts[b.category] = (genreCounts[b.category] || 0) + 1;
+                genreCosts[b.category] = (genreCosts[b.category] || 0) + (Number(b.price) || 0);
             });
             const genreEntries = Object.entries(genreCounts).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
             const genreLabels = genreEntries.map(e => e[0]);
             const genreData = genreEntries.map(e => e[1]);
             const genreCostData = genreLabels.map(g => Number((genreCosts[g] || 0).toFixed(2)));
-            const genreColors = genreLabels.map(g => toPastelColor(getCategoryColor(g === UNCATEGORIZED_LABEL ? '' : g)));
+            const genreColors = genreLabels.map(g => toPastelColor(getCategoryColor(g)));
 
+            // Agrupar por autor (Top 10: nº de libros, coste acumulado y categoría predominante)
             const authorCounts = {};
             const authorCosts = {};
             const authorCats = {};
@@ -1473,30 +1492,41 @@
                 authorCounts[b.author] = (authorCounts[b.author] || 0) + 1;
                 authorCosts[b.author] = (authorCosts[b.author] || 0) + (Number(b.price) || 0);
                 if (!authorCats[b.author]) authorCats[b.author] = {};
-                const catKey = b.category || '';
-                authorCats[b.author][catKey] = (authorCats[b.author][catKey] || 0) + 1;
+                authorCats[b.author][b.category] = (authorCats[b.author][b.category] || 0) + 1;
             });
             const authorEntries = Object.entries(authorCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
             const authorCostData = authorEntries.map(e => Number((authorCosts[e[0]] || 0).toFixed(2)));
             const authorColors = authorEntries.map(([author]) => {
                 const cats = authorCats[author] || {};
-                const topCat = Object.entries(cats).sort((a, b) => b[1] - a[1])[0]?.[0] || '';
-                return toPastelColor(getCategoryColor(topCat));
+                const topCat = Object.entries(cats).sort((a, b) => b[1] - a[1])[0]?.[0];
+                return topCat ? toPastelColor(getCategoryColor(topCat)) : '#93a5cf';
             });
 
+            // Destruir gráficos previos para evitar solapamientos
             if (chartGenresPie) chartGenresPie.destroy();
             if (chartGenresBar) chartGenresBar.destroy();
             if (chartRatingsBar) chartRatingsBar.destroy();
             if (chartAuthorsBar) chartAuthorsBar.destroy();
 
+            // Distribución de calificaciones (solo libros marcados como leídos y valorados)
             const ratingDist = [0, 0, 0, 0, 0];
-            readBooks.forEach(b => { if (b.rating >= 1 && b.rating <= 5) ratingDist[b.rating - 1]++; });
+            readBooks.forEach(b => {
+                if (b.rating >= 1 && b.rating <= 5) {
+                    ratingDist[b.rating - 1]++;
+                }
+            });
 
+            // 1. Gráfico circular: Distribución por géneros con porcentajes
             chartGenresPie = new Chart(document.getElementById('chart-genres-pie'), {
                 type: 'doughnut',
                 data: {
                     labels: genreLabels,
-                    datasets: [{ data: genreData, backgroundColor: genreColors, borderWidth: 2, borderColor: '#ffffff' }]
+                    datasets: [{
+                        data: genreData,
+                        backgroundColor: genreColors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
                 },
                 options: {
                     responsive: true,
@@ -1516,49 +1546,85 @@
                 }
             });
 
+            // 2. Gráfico de barras: Nº de libros y coste acumulado en gris legible dentro de cada barra
             chartGenresBar = new Chart(document.getElementById('chart-genres-bar'), {
                 type: 'bar',
                 data: {
                     labels: genreLabels,
-                    datasets: [{ label: 'Nº de libros', data: genreData, backgroundColor: genreColors, borderRadius: 6 }]
+                    datasets: [
+                        {
+                            label: 'Nº de libros',
+                            data: genreData,
+                            backgroundColor: genreColors,
+                            borderRadius: 6
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: 'Nº libros' } } },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 },
+                            title: { display: true, text: 'Nº libros' }
+                        }
+                    },
                     plugins: {
                         legend: { display: false },
-                        tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.y} libros · ${(genreCostData[ctx.dataIndex] || 0).toFixed(2).replace('.', ',')} €` } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.parsed.y} libros · ${(genreCostData[ctx.dataIndex] || 0).toFixed(2).replace('.', ',')} €`
+                            }
+                        },
                         datalabels: {
                             color: '#334155',
                             anchor: 'center',
                             align: 'center',
                             font: { weight: 'bold', size: 11, family: 'Inter' },
-                            formatter: (value, ctx) => `${(genreCostData[ctx.dataIndex] || 0).toFixed(0)} €`
+                            formatter: (value, ctx) => {
+                                const cost = genreCostData[ctx.dataIndex] || 0;
+                                return `${cost.toFixed(0)} €`;
+                            }
                         }
                     }
                 }
             });
 
+            // 3. Gráfico de barras: Distribución de calificaciones (colores pastel suaves)
             chartRatingsBar = new Chart(document.getElementById('chart-ratings-bar'), {
                 type: 'bar',
                 data: {
                     labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
-                    datasets: [{ label: 'Libros leídos', data: ratingDist, backgroundColor: ['#f2a2a2', '#f7c59f', '#f7e58d', '#9ec5e6', '#a1b58c'], borderRadius: { topLeft: 6, topRight: 6 } }]
+                    datasets: [{
+                        label: 'Libros leídos',
+                        data: ratingDist,
+                        backgroundColor: ['#f2a2a2', '#f7c59f', '#f7e58d', '#9ec5e6', '#a1b58c'],
+                        borderRadius: { topLeft: 6, topRight: 6 }
+                    }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } },
-                    plugins: { legend: { display: false }, datalabels: { display: false } }
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: { display: false }
+                    }
                 }
             });
 
+            // 4. Gráfico de barras horizontales: Autores principales (color pastel según categoría predominante y coste en gris legible)
             chartAuthorsBar = new Chart(document.getElementById('chart-authors-bar'), {
                 type: 'bar',
                 data: {
                     labels: authorEntries.map(e => e[0]),
-                    datasets: [{ label: 'Nº de libros', data: authorEntries.map(e => e[1]), backgroundColor: authorColors, borderRadius: 6 }]
+                    datasets: [{
+                        label: 'Nº de libros',
+                        data: authorEntries.map(e => e[1]),
+                        backgroundColor: authorColors,
+                        borderRadius: 6
+                    }]
                 },
                 options: {
                     indexAxis: 'y',
@@ -1567,19 +1633,27 @@
                     scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } },
                     plugins: {
                         legend: { display: false },
-                        tooltip: { callbacks: { label: (ctx) => `${ctx.parsed.x} libros · ${(authorCostData[ctx.dataIndex] || 0).toFixed(2).replace('.', ',')} €` } },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.parsed.x} libros · ${(authorCostData[ctx.dataIndex] || 0).toFixed(2).replace('.', ',')} €`
+                            }
+                        },
                         datalabels: {
                             color: '#334155',
                             anchor: 'center',
                             align: 'center',
                             font: { weight: 'bold', size: 11, family: 'Inter' },
-                            formatter: (value, ctx) => `${(authorCostData[ctx.dataIndex] || 0).toFixed(0)} €`
+                            formatter: (value, ctx) => {
+                                const cost = authorCostData[ctx.dataIndex] || 0;
+                                return `${cost.toFixed(0)} €`;
+                            }
                         }
                     }
                 }
             });
         }
 
+        // Exportar / Importar JSON y CSV (Libib / Handy Library)
         function exportData() {
             const payload = JSON.stringify({ categories, categoryColors, books }, null, 2);
             const blob = new Blob([payload], { type: 'application/json' });
@@ -1592,6 +1666,31 @@
             showToast('Copia de seguridad exportada');
         }
 
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        // Divide un CSV completo en filas respetando saltos de línea dentro de comillas (típico de Libib)
         function splitCSVRecords(csvText) {
             const rows = [];
             let currentRow = [];
@@ -1602,15 +1701,21 @@
             for (let i = 0; i < text.length; i++) {
                 const ch = text[i];
                 if (ch === '"') {
-                    if (inQuotes && text[i + 1] === '"') { currentField += '"'; i++; }
-                    else { inQuotes = !inQuotes; }
+                    if (inQuotes && text[i + 1] === '"') {
+                        currentField += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
                 } else if (ch === ',' && !inQuotes) {
                     currentRow.push(currentField.trim());
                     currentField = '';
                 } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
                     if (ch === '\r' && text[i + 1] === '\n') i++;
                     currentRow.push(currentField.trim());
-                    if (currentRow.some(cell => cell.length > 0)) rows.push(currentRow);
+                    if (currentRow.some(cell => cell.length > 0)) {
+                        rows.push(currentRow);
+                    }
                     currentRow = [];
                     currentField = '';
                 } else {
@@ -1619,7 +1724,9 @@
             }
             if (currentField.length > 0 || currentRow.length > 0) {
                 currentRow.push(currentField.trim());
-                if (currentRow.some(cell => cell.length > 0)) rows.push(currentRow);
+                if (currentRow.some(cell => cell.length > 0)) {
+                    rows.push(currentRow);
+                }
             }
             return rows;
         }
@@ -1650,6 +1757,8 @@
                 const pages = parseInt(getCol(row, ['pages', 'length', 'páginas', 'paginas'])) || 0;
                 const priceRaw = getCol(row, ['price', 'cost', 'precio', 'valor']).replace(',', '.').replace(/[^0-9.]/g, '');
                 const price = parseFloat(priceRaw) || 0;
+                const rawCat = getCol(row, ['tags', 'group', 'category', 'categories', 'genre', 'genres', 'categoría', 'categoria', 'género', 'genero']);
+                const category = '';
                 const ratingRaw = parseInt(getCol(row, ['rating', 'valoración', 'valoracion', 'score']));
                 const rating = (ratingRaw >= 1 && ratingRaw <= 5) ? ratingRaw : null;
                 const rawStatus = getCol(row, ['status', 'read', 'estado', 'reading status']).toLowerCase();
@@ -1665,22 +1774,35 @@
                 const review = getCol(row, ['review', 'notes', 'reseña', 'notas']);
                 const cover = getCol(row, ['cover', 'image', 'portada', 'thumbnail']);
 
+                if (!categories.includes(category)) {
+                    categories.push(category);
+                }
+
                 books.push({
                     id: Date.now().toString() + '-' + i,
-                    title, author, isbn, pages,
-                    category: '', // Importar siempre sin categoría asignada
-                    price, rating,
-                    favorite: false, status, startDate, endDate, cover, synopsis, review
+                    title,
+                    author,
+                    isbn,
+                    pages,
+                    category,
+                    price,
+                    rating,
+                    favorite: false,
+                    status,
+                    startDate,
+                    endDate,
+                    cover,
+                    synopsis,
+                    review
                 });
                 importedCount++;
             }
 
             if (importedCount > 0) {
-                selectedBookIds.clear();
                 persistData();
                 populateCategorySelects();
                 renderLibrary();
-                showToast(`${importedCount} libros importados sin categoría`);
+                showToast(`${importedCount} libros importados desde CSV`);
             } else {
                 showToast('No se encontraron libros válidos en el CSV');
             }
@@ -1698,14 +1820,13 @@
                     try {
                         const data = JSON.parse(content);
                         if (Array.isArray(data.books) && Array.isArray(data.categories)) {
-                            books = data.books.map(b => ({ ...b, category: '' }));
+                            books = data.books;
                             categories = data.categories;
                             if (data.categoryColors) categoryColors = data.categoryColors;
-                            selectedBookIds.clear();
                             persistData();
                             populateCategorySelects();
                             renderLibrary();
-                            showToast('Copia importada sin categorías asignadas');
+                            showToast('Datos importados correctamente');
                         } else {
                             showToast('Formato de archivo no válido');
                         }
@@ -1718,8 +1839,8 @@
             e.target.value = '';
         }
 
+        // Inicialización
         window.onload = function() {
-            sortCategories();
             populateCategorySelects();
             renderLibrary();
         };
