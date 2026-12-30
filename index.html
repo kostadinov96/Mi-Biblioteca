@@ -501,11 +501,22 @@
         let html5QrcodeScanner = null;
         let selectedBookIds = new Set();
         let lastVisibleBookIds = [];
+        let bulkDeleteArmed = false;
+        let bulkDeleteTimer = null;
 
         let chartGenresPie = null;
         let chartAuthorsBar = null;
         let chartGenresBar = null;
         let chartRatingsBar = null;
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
         function sortCategories() {
             categories.sort((a, b) => collator.compare(a, b));
@@ -521,51 +532,15 @@
 
         function persistData() {
             sortCategories();
-            localStorage.setItem('bib_categories', JSON.stringify(categories));
-            localStorage.setItem('bib_category_colors', JSON.stringify(categoryColors));
-            localStorage.setItem('bib_books', JSON.stringify(books));
-        }
-
-        function getCategoryColor(cat) {
-            if (!cat) return '#94a3b8';
-            if (categoryColors[cat]) return categoryColors[cat];
-            const idx = categories.indexOf(cat);
-            return PALETTE[(idx >= 0 ? idx : 0) % PALETTE.length];
-        }
-
-        function toPastelColor(hex) {
-            if (!hex || typeof hex !== 'string') return '#93a5cf';
-            const clean = hex.replace('#', '');
-            if (clean.length !== 6) return hex;
-            const r = parseInt(clean.slice(0, 2), 16);
-            const g = parseInt(clean.slice(2, 4), 16);
-            const b = parseInt(clean.slice(4, 6), 16);
-            if ([r, g, b].some(Number.isNaN)) return hex;
-            const mix = (c) => Math.round(c * 0.45 + 255 * 0.55);
-            return `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`;
-        }
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.remove('translate-y-20', 'opacity-0');
-            setTimeout(() => t.classList.add('translate-y-20', 'opacity-0'), 2500);
-        }
-
-        function switchView(view) {
-            document.getElementById('view-library').classList.toggle('hidden', view !== 'library');
-            document.getElementById('view-stats').classList.toggle('hidden', view !== 'stats');
-
-            const navLib = document.getElementById('nav-library');
-            const navStats = document.getElementById('nav-stats');
-            if (view === 'library') {
-                navLib.className = 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors bg-petrol-50 text-petrol-800';
-                navStats.className = 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100';
-                renderLibrary();
-            } else {
-                navStats.className = 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors bg-petrol-50 text-petrol-800';
-                navLib.className = 'nav-btn flex-1 md:flex-none flex items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors text-slate-600 hover:bg-slate-100';
-                renderStats();
+            try {
+                localStorage.setItem('bib_categories', JSON.stringify(categories));
+                localStorage.setItem('bib_category_colors', JSON.stringify(categoryColors));
+                localStorage.setItem('bib_books', JSON.stringify(books));
+                return true;
+            } catch (err) {
+                console.error('Error guardando en localStorage:', err);
+                showToast('⚠️ Memoria llena: exporta una copia y reduce fotos de portada');
+                return false;
             }
         }
 
@@ -578,7 +553,7 @@
             const currentBook = bookSelect.value;
             const currentBulk = bulkSelect ? bulkSelect.value : '';
 
-            const sortedOptions = categories.map(c => `<option value="${c}">${c}</option>`).join('');
+            const sortedOptions = categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
 
             filterSelect.innerHTML = `<option value="">Todas las categorías</option><option value="__NONE__">${UNCATEGORIZED_LABEL}</option>` + sortedOptions;
             bookSelect.innerHTML = `<option value="">${UNCATEGORIZED_LABEL}</option>` + sortedOptions;
@@ -698,7 +673,20 @@
         function bulkDelete() {
             const count = selectedBookIds.size;
             if (count === 0) return;
-            if (!window.confirm(`¿Eliminar definitivamente los ${count} libros seleccionados?`)) return;
+            const btn = document.querySelector('button[onclick="bulkDelete()"]');
+            if (!bulkDeleteArmed) {
+                bulkDeleteArmed = true;
+                if (btn) btn.textContent = `¿Confirmar (${count})?`;
+                clearTimeout(bulkDeleteTimer);
+                bulkDeleteTimer = setTimeout(() => {
+                    bulkDeleteArmed = false;
+                    if (btn) btn.textContent = 'Eliminar';
+                }, 4000);
+                return;
+            }
+            clearTimeout(bulkDeleteTimer);
+            bulkDeleteArmed = false;
+            if (btn) btn.textContent = 'Eliminar';
             books = books.filter(b => !selectedBookIds.has(b.id));
             selectedBookIds.clear();
             persistData();
@@ -823,9 +811,24 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(evt) {
-                document.getElementById('book-cover-data').value = evt.target.result;
-                document.getElementById('book-cover-url').value = '';
-                renderFormCoverPreview(evt.target.result);
+                const img = new Image();
+                img.onload = function() {
+                    const maxWidth = 300;
+                    const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressed = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('book-cover-data').value = compressed;
+                    document.getElementById('book-cover-url').value = '';
+                    renderFormCoverPreview(compressed);
+                };
+                img.onerror = function() {
+                    showToast('No se pudo procesar la imagen');
+                };
+                img.src = evt.target.result;
             };
             reader.readAsDataURL(file);
         }
@@ -1353,10 +1356,10 @@
                 <li class="py-2.5 flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0 flex-1">
                         <input type="color" value="${color}" onchange="updateCategoryColor(${idx}, this.value)" class="w-7 h-7 rounded cursor-pointer border-0 p-0 bg-transparent flex-shrink-0" title="Cambiar color">
-                        <input type="text" value="${cat.replace(/"/g, '&quot;')}" onchange="renameCategory(${idx}, this.value)" class="text-sm font-medium text-slate-800 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent focus:border-slate-300 rounded-lg px-2 py-1 min-w-0 flex-1 focus:outline-none" title="Editar nombre">
+                        <input type="text" value="${escapeHtml(cat)}" onchange="renameCategory(${idx}, this.value)" class="text-sm font-medium text-slate-800 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent focus:border-slate-300 rounded-lg px-2 py-1 min-w-0 flex-1 focus:outline-none" title="Editar nombre">
                         <span class="text-xs text-slate-400 flex-shrink-0">(${count})</span>
                     </div>
-                    <button type="button" onclick="deleteCategory('${cat.replace(/'/g, "\\'")}')" class="text-xs text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors flex-shrink-0">Eliminar</button>
+                    <button type="button" onclick="deleteCategoryByIndex(${idx})" class="text-xs text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-2 py-1 rounded-lg transition-colors flex-shrink-0">Eliminar</button>
                 </li>`;
             }).join('');
         }
@@ -1407,11 +1410,17 @@
                 return;
             }
             categories.push(name);
-            input.value = '';
             persistData();
             populateCategorySelects();
             renderCategoriesList();
-            showToast('Categoría añadida');
+            input.value = '';
+            showToast(`Categoría "${name}" añadida`);
+        }
+
+        function deleteCategoryByIndex(idx) {
+            const name = categories[idx];
+            if (!name) return;
+            deleteCategory(name);
         }
 
         function deleteCategory(name) {
@@ -1420,6 +1429,7 @@
                 return;
             }
             categories = categories.filter(c => c !== name);
+            delete categoryColors[name];
             persistData();
             populateCategorySelects();
             renderCategoriesList();
