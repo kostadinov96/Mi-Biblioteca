@@ -158,6 +158,32 @@
                 <!-- Se renderiza dinámicamente -->
             </div>
 
+            <!-- Barra flotante de selección múltiple -->
+            <div id="bulk-bar" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-4xl bg-slate-900 text-white rounded-2xl shadow-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-sm">
+                    <span class="font-semibold"><span id="bulk-count">0</span> seleccionados</span>
+                    <button type="button" onclick="toggleSelectAllVisible()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">Seleccionar visibles</button>
+                    <button type="button" onclick="clearSelection()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors">Limpiar</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="bulk-category" class="text-xs bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 focus:outline-none">
+                        <option value="__NO_CHANGE__">Mover a categoría...</option>
+                        <option value="">Sin categoría</option>
+                    </select>
+                    <button type="button" onclick="bulkMoveCategory()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-petrol-600 hover:bg-petrol-700 text-white transition-colors">Mover</button>
+                    <select id="bulk-status" class="text-xs bg-slate-800 border border-slate-700 text-white rounded-lg px-2.5 py-1.5 focus:outline-none">
+                        <option value="__NO_CHANGE__">Cambiar estado...</option>
+                        <option value="">Sin estado</option>
+                        <option value="En progreso">En progreso</option>
+                        <option value="Leído">Leído</option>
+                    </select>
+                    <button type="button" onclick="bulkSetStatus()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors">Aplicar</button>
+                    <button type="button" onclick="bulkToggleFavorite(true)" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/30 transition-colors" title="Marcar como favoritos">★ Fav</button>
+                    <button type="button" onclick="bulkToggleFavorite(false)" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors" title="Quitar de favoritos">☆</button>
+                    <button type="button" id="bulk-delete-btn" onclick="bulkDelete()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white transition-colors">Eliminar</button>
+                </div>
+            </div>
+
             <!-- Estado vacío -->
             <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300">
                 <p class="text-slate-500 font-medium">No se encontraron libros con los filtros actuales.</p>
@@ -337,7 +363,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Categoría / Género *</label>
                         <div class="flex gap-2">
-                            <select id="book-category" required class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600 bg-white"></select>
+                            <select id="book-category" class="flex-1 px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-petrol-600/20 focus:border-petrol-600 bg-white"></select>
                             <button type="button" onclick="promptQuickCategory()" class="px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl whitespace-nowrap">+ Nueva</button>
                         </div>
                     </div>
@@ -505,12 +531,17 @@
         const DEFAULT_BOOKS = [];
 
         // Estado en memoria sincronizado con localStorage
-        let categories = JSON.parse(localStorage.getItem('bib_categories')) || [...DEFAULT_CATEGORIES];
+        let categories = (JSON.parse(localStorage.getItem('bib_categories')) || [...DEFAULT_CATEGORIES])
+            .map(c => (typeof c === 'string' ? c.trim() : ''))
+            .filter(Boolean);
         let categoryColors = JSON.parse(localStorage.getItem('bib_category_colors')) || {};
         let books = JSON.parse(localStorage.getItem('bib_books')) || [...DEFAULT_BOOKS];
         let filterFavoritesOnly = false;
         let currentDetailBookId = null;
         let html5QrcodeScanner = null;
+        let selectedBookIds = new Set();
+        let lastFilteredIds = [];
+        let bulkDeleteConfirmTimer = null;
 
         // Referencias a instancias de Chart.js
         let chartGenresPie = null;
@@ -541,7 +572,8 @@
         }
 
         function getCategoryColor(cat) {
-            if (cat && categoryColors[cat]) return categoryColors[cat];
+            if (!cat) return '#94a3b8';
+            if (categoryColors[cat]) return categoryColors[cat];
             const idx = Math.max(0, categories.indexOf(cat));
             return PALETTE[idx % PALETTE.length];
         }
@@ -590,16 +622,24 @@
         function populateCategorySelects() {
             const filterSelect = document.getElementById('filter-category');
             const bookSelect = document.getElementById('book-category');
+            const bulkSelect = document.getElementById('bulk-category');
             const currentFilter = filterSelect.value;
             const currentBook = bookSelect.value;
-            const sortedCats = [...categories].sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
+            const sortedCats = [...categories].filter(Boolean).sort((a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' }));
 
             filterSelect.innerHTML = '<option value="">Todas las categorías</option>' +
+                '<option value="__NONE__">Sin categoría</option>' +
                 sortedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-            bookSelect.innerHTML = sortedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            bookSelect.innerHTML = '<option value="">Sin categoría</option>' +
+                sortedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            if (bulkSelect) {
+                bulkSelect.innerHTML = '<option value="__NO_CHANGE__">Mover a categoría...</option>' +
+                    '<option value="">Sin categoría</option>' +
+                    sortedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+            }
 
-            if (categories.includes(currentFilter)) filterSelect.value = currentFilter;
-            if (categories.includes(currentBook)) bookSelect.value = currentBook;
+            if (currentFilter === '__NONE__' || categories.includes(currentFilter)) filterSelect.value = currentFilter;
+            if (currentBook === '' || categories.includes(currentBook)) bookSelect.value = currentBook;
         }
 
         // Renderizar catálogo (Vista 1)
@@ -633,7 +673,7 @@
 
             const filtered = books.filter(b => {
                 const matchQuery = !query || b.title.toLowerCase().includes(query) || b.author.toLowerCase().includes(query) || (b.isbn && b.isbn.toLowerCase().includes(query));
-                const matchCat = !catFilter || b.category === catFilter;
+                const matchCat = !catFilter || (catFilter === '__NONE__' ? !b.category : b.category === catFilter);
                 const matchStatus = statusFilter === 'ALL' || (statusFilter === 'NONE' ? !b.status : b.status === statusFilter);
                 const matchFav = !filterFavoritesOnly || !!b.favorite;
                 return matchQuery && matchCat && matchStatus && matchFav;
@@ -643,6 +683,8 @@
                 return (a.title || '').localeCompare(b.title || '', 'es', { sensitivity: 'base' });
             });
 
+            lastFilteredIds = filtered.map(b => b.id);
+
             const grid = document.getElementById('books-grid');
             const empty = document.getElementById('empty-state');
             const subtitle = document.getElementById('library-subtitle');
@@ -651,12 +693,15 @@
             if (filtered.length === 0) {
                 grid.innerHTML = '';
                 empty.classList.remove('hidden');
+                updateBulkBar();
                 return;
             }
             empty.classList.add('hidden');
 
             grid.innerHTML = filtered.map(b => {
+                const isSelected = selectedBookIds.has(b.id);
                 const color = getCategoryColor(b.category);
+                const categoryLabel = b.category ? escapeHtml(b.category) : 'Sin categoría';
                 // Si está Leído y tiene valoración, se oculta la etiqueta "Leído" para dejar solo las estrellas
                 const statusBadge = (b.status === 'Leído' && !b.rating)
                     ? `<span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">Leído</span>`
@@ -669,17 +714,24 @@
                     : '';
 
                 return `
-                <article onclick="openDetailModal('${b.id}')" class="cursor-pointer bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-petrol-200 transition-all p-4 flex gap-4">
-                    <!-- Portada limpia con estrella dorada grande debajo si es favorito -->
+                <article onclick="openDetailModal('${b.id}')" class="group relative cursor-pointer bg-white rounded-2xl border ${isSelected ? 'border-petrol-600 ring-2 ring-petrol-600/20' : 'border-slate-200/80'} shadow-sm hover:shadow-md hover:border-petrol-200 transition-all p-4 flex gap-4">
+                    <!-- Portada limpia con casilla flotante al pasar el ratón y estrella centrada debajo -->
                     <div class="flex flex-col items-center flex-shrink-0 gap-1">
-                        ${renderCoverMarkup(b, 'w-16 h-24')}
-                        ${b.favorite ? '<span class="text-amber-400 text-2xl leading-none" title="Favorito">★</span>' : ''}
+                        <div class="relative">
+                            ${renderCoverMarkup(b, 'w-16 h-24')}
+                            <div onclick="event.stopPropagation()" class="absolute top-1.5 left-1.5 z-10 transition-opacity duration-150 ${isSelected ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 focus-within:opacity-100'}">
+                                <input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleBookSelection('${b.id}', this.checked)" class="w-4 h-4 accent-petrol-700 rounded cursor-pointer shadow-sm bg-white/90" title="Seleccionar libro">
+                            </div>
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); toggleFavoriteQuick('${b.id}')" class="w-6 h-6 flex items-center justify-center rounded-full transition-all duration-150 text-2xl leading-none ${b.favorite ? 'text-amber-400 opacity-100 hover:scale-110' : 'text-slate-300 opacity-0 group-hover:opacity-100 hover:text-amber-400 hover:scale-110'}" title="${b.favorite ? 'Quitar de favoritos' : 'Marcar como favorito'}">
+                            ${b.favorite ? '★' : '☆'}
+                        </button>
                     </div>
                     <!-- Información -->
                     <div class="flex-1 min-w-0 flex flex-col justify-between">
                         <div>
                             <div class="flex items-start justify-between gap-2">
-                                <h3 class="font-semibold text-slate-900 text-sm leading-snug line-clamp-2" title="${b.title}">${b.title}</h3>
+                                <h3 class="font-semibold text-slate-900 text-sm leading-snug line-clamp-2" title="${escapeHtml(b.title)}">${escapeHtml(b.title)}</h3>
                                 <div class="flex gap-1 flex-shrink-0" onclick="event.stopPropagation()">
                                     <button onclick="openBookModal('${b.id}')" class="p-1.5 text-slate-400 hover:text-petrol-700 hover:bg-petrol-50 rounded-lg transition-colors" title="Editar">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
@@ -689,9 +741,9 @@
                                     </button>
                                 </div>
                             </div>
-                            <p class="text-xs text-slate-500 truncate mt-0.5">${b.author}</p>
+                            <p class="text-xs text-slate-500 truncate mt-0.5">${escapeHtml(b.author)}</p>
                             <div class="flex flex-wrap items-center gap-1.5 mt-2">
-                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-full text-white" style="background-color: ${color};">${b.category}</span>
+                                <span class="px-2 py-0.5 text-[11px] font-medium rounded-full text-white" style="background-color: ${color};">${categoryLabel}</span>
                                 ${statusBadge}
                             </div>
                         </div>
@@ -706,6 +758,133 @@
                     </div>
                 </article>`;
             }).join('');
+            updateBulkBar();
+        }
+
+        // Selección múltiple y acciones en lote
+        function toggleFavoriteQuick(id) {
+            const b = books.find(x => x.id === id);
+            if (!b) return;
+            b.favorite = !b.favorite;
+            persistData();
+            renderLibrary();
+            showToast(b.favorite ? 'Añadido a favoritos' : 'Quitado de favoritos');
+        }
+
+        function toggleBookSelection(id, checked) {
+            if (checked) selectedBookIds.add(id);
+            else selectedBookIds.delete(id);
+            renderLibrary();
+        }
+
+        function toggleSelectAllVisible() {
+            const allSelected = lastFilteredIds.length > 0 && lastFilteredIds.every(id => selectedBookIds.has(id));
+            if (allSelected) {
+                lastFilteredIds.forEach(id => selectedBookIds.delete(id));
+            } else {
+                lastFilteredIds.forEach(id => selectedBookIds.add(id));
+            }
+            renderLibrary();
+        }
+
+        function clearSelection() {
+            selectedBookIds.clear();
+            const delBtn = document.getElementById('bulk-delete-btn');
+            if (delBtn) delBtn.textContent = 'Eliminar';
+            clearTimeout(bulkDeleteConfirmTimer);
+            renderLibrary();
+        }
+
+        function updateBulkBar() {
+            const bar = document.getElementById('bulk-bar');
+            const countEl = document.getElementById('bulk-count');
+            if (!bar || !countEl) return;
+            const validCount = Array.from(selectedBookIds).filter(id => books.some(b => b.id === id)).length;
+            countEl.textContent = validCount;
+            bar.classList.toggle('hidden', validCount === 0);
+        }
+
+        function bulkMoveCategory() {
+            const select = document.getElementById('bulk-category');
+            if (!select || select.value === '__NO_CHANGE__') {
+                showToast('Elige una categoría destino');
+                return;
+            }
+            const targetCat = select.value;
+            let count = 0;
+            books.forEach(b => {
+                if (selectedBookIds.has(b.id)) {
+                    b.category = targetCat;
+                    count++;
+                }
+            });
+            if (count > 0) {
+                persistData();
+                renderLibrary();
+                showToast(`${count} libros movidos a "${targetCat || 'Sin categoría'}"`);
+            }
+            select.value = '__NO_CHANGE__';
+        }
+
+        function bulkSetStatus() {
+            const select = document.getElementById('bulk-status');
+            if (!select || select.value === '__NO_CHANGE__') {
+                showToast('Elige un estado');
+                return;
+            }
+            const targetStatus = select.value;
+            let count = 0;
+            books.forEach(b => {
+                if (selectedBookIds.has(b.id)) {
+                    b.status = targetStatus;
+                    count++;
+                }
+            });
+            if (count > 0) {
+                persistData();
+                renderLibrary();
+                showToast(`Estado actualizado en ${count} libros`);
+            }
+            select.value = '__NO_CHANGE__';
+        }
+
+        function bulkToggleFavorite(favState) {
+            let count = 0;
+            books.forEach(b => {
+                if (selectedBookIds.has(b.id)) {
+                    b.favorite = !!favState;
+                    count++;
+                }
+            });
+            if (count > 0) {
+                persistData();
+                renderLibrary();
+                showToast(favState ? `${count} marcados como favoritos` : `${count} quitados de favoritos`);
+            }
+        }
+
+        function bulkDelete() {
+            const btn = document.getElementById('bulk-delete-btn');
+            if (!btn) return;
+            if (btn.dataset.confirm !== 'true') {
+                btn.dataset.confirm = 'true';
+                btn.textContent = '¿Confirmar?';
+                clearTimeout(bulkDeleteConfirmTimer);
+                bulkDeleteConfirmTimer = setTimeout(() => {
+                    btn.dataset.confirm = 'false';
+                    btn.textContent = 'Eliminar';
+                }, 4000);
+                return;
+            }
+            const count = selectedBookIds.size;
+            books = books.filter(b => !selectedBookIds.has(b.id));
+            selectedBookIds.clear();
+            btn.dataset.confirm = 'false';
+            btn.textContent = 'Eliminar';
+            clearTimeout(bulkDeleteConfirmTimer);
+            persistData();
+            renderLibrary();
+            showToast(`${count} libros eliminados`);
         }
 
         function resetFilters() {
@@ -1325,6 +1504,7 @@
         }
 
         function deleteBook(id) {
+            selectedBookIds.delete(id);
             books = books.filter(x => x.id !== id);
             persistData();
             renderLibrary();
@@ -1774,10 +1954,6 @@
                 const review = getCol(row, ['review', 'notes', 'reseña', 'notas']);
                 const cover = getCol(row, ['cover', 'image', 'portada', 'thumbnail']);
 
-                if (!categories.includes(category)) {
-                    categories.push(category);
-                }
-
                 books.push({
                     id: Date.now().toString() + '-' + i,
                     title,
@@ -1820,13 +1996,15 @@
                     try {
                         const data = JSON.parse(content);
                         if (Array.isArray(data.books) && Array.isArray(data.categories)) {
-                            books = data.books;
-                            categories = data.categories;
+                            books = data.books.map(b => ({ ...b, category: '' }));
+                            categories = data.categories
+                                .map(c => (typeof c === 'string' ? c.trim() : ''))
+                                .filter(Boolean);
                             if (data.categoryColors) categoryColors = data.categoryColors;
                             persistData();
                             populateCategorySelects();
                             renderLibrary();
-                            showToast('Datos importados correctamente');
+                            showToast('Datos importados sin categoría asignada');
                         } else {
                             showToast('Formato de archivo no válido');
                         }
